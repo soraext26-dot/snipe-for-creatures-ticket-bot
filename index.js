@@ -70,13 +70,19 @@ async function claimTicket(interaction) {
   if (!topic.includes('ticket-owner=')) return interaction.reply({ content: 'This channel is not a recognized ticket.', ephemeral: true });
   if (/claimed-by=(?!none)/.test(topic)) return interaction.reply({ content: 'This ticket has already been claimed.', ephemeral: true });
   await interaction.channel.setTopic(topic.replace('claimed-by=none', 'claimed-by=' + interaction.user.id));
-  await interaction.reply({ embeds: [new EmbedBuilder().setColor(CONFIG.color).setDescription('🙋 This ticket has been claimed by ' + interaction.user + '.')] });
+  const claimerName = interaction.member.displayName || interaction.user.globalName || interaction.user.username;
+  await interaction.reply({ embeds: [new EmbedBuilder().setColor(CONFIG.color).setDescription('🙋 This ticket has been claimed by **' + claimerName + '** (' + interaction.user + ').')] });
 }
 async function closeTicket(interaction) {
   const topic = interaction.channel.topic || '';
   const match = topic.match(/ticket-owner=(\\d+)/);
   if (!match) return interaction.reply({ content: 'This channel is not a recognized ticket.', ephemeral: true });
   const ownerId = match[1];
+  const claimedMatch = topic.match(/claimed-by=(\d+)/);
+  const claimerId = claimedMatch ? claimedMatch[1] : null;
+  const claimerMember = claimerId ? await interaction.guild.members.fetch(claimerId).catch(() => null) : null;
+  const claimerName = claimerMember ? claimerMember.displayName : null;
+  const closerName = interaction.member.displayName || interaction.user.globalName || interaction.user.username;
   if (interaction.user.id !== ownerId && !isSupport(interaction.member)) return interaction.reply({ content: 'Only the ticket opener, support team, or admins can close this ticket.', ephemeral: true });
   await interaction.deferReply();
   const transcriptChannel = await interaction.guild.channels.fetch(CONFIG.transcriptChannelId).catch(() => null);
@@ -95,7 +101,12 @@ async function closeTicket(interaction) {
     if (transcriptChannel && transcriptChannel.isTextBased()) {
       const file = new AttachmentBuilder(Buffer.from(transcript || 'No messages found.', 'utf8'), { name: interaction.channel.name + '-transcript.txt' });
       const log = new EmbedBuilder().setColor(0x292033).setTitle('Support ticket closed')
-        .addFields({ name: 'Ticket', value: interaction.channel.name, inline: true }, { name: 'Opened by', value: '<@' + ownerId + '>', inline: true }, { name: 'Closed by', value: String(interaction.user), inline: true }).setTimestamp();
+        .addFields(
+          { name: 'Ticket', value: interaction.channel.name, inline: true },
+          { name: 'Opened by', value: '<@' + ownerId + '>', inline: true },
+          { name: 'Claimed by', value: claimerId ? '**' + (claimerName || 'Unknown member') + '** (<@' + claimerId + '>)' : 'Not claimed', inline: true },
+          { name: 'Closed by', value: '**' + closerName + '** (' + interaction.user + ')', inline: true }
+        ).setTimestamp();
       await transcriptChannel.send({ embeds: [log], files: [file] });
     } else {
       throw new Error('Transcript channel not found or not text based.');
