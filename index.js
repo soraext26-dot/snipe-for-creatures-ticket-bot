@@ -75,7 +75,7 @@ async function claimTicket(interaction) {
 }
 async function closeTicket(interaction) {
   const topic = interaction.channel.topic || '';
-  const match = topic.match(/ticket-owner=(\\d+)/);
+  const match = topic.match(/ticket-owner=(\d+)/);
   if (!match) return interaction.reply({ content: 'This channel is not a recognized ticket.', ephemeral: true });
   const ownerId = match[1];
   const claimedMatch = topic.match(/claimed-by=(\d+)/);
