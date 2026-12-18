@@ -70,8 +70,9 @@ async function claimTicket(interaction) {
   if (!topic.includes('ticket-owner=')) return interaction.reply({ content: 'This channel is not a recognized ticket.', ephemeral: true });
   if (/claimed-by=(?!none)/.test(topic)) return interaction.reply({ content: 'This ticket has already been claimed.', ephemeral: true });
   await interaction.channel.setTopic(topic.replace('claimed-by=none', 'claimed-by=' + interaction.user.id));
-  const claimerName = interaction.member.displayName || interaction.user.globalName || interaction.user.username;
-  await interaction.reply({ embeds: [new EmbedBuilder().setColor(CONFIG.color).setDescription('🙋 This ticket has been claimed by **' + claimerName + '** (' + interaction.user + ').')] });
+  const claimerMember = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+  const claimerName = claimerMember?.displayName || claimerMember?.user?.globalName || claimerMember?.user?.username || interaction.user.globalName || interaction.user.username || 'Unknown staff member';
+  await interaction.reply({ embeds: [new EmbedBuilder().setColor(CONFIG.color).setDescription('🙋 This ticket has been claimed by **' + claimerName + '**.')] });
 }
 async function closeTicket(interaction) {
   const topic = interaction.channel.topic || '';
