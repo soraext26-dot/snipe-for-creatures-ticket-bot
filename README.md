@@ -8,28 +8,38 @@ Discord.js v14 support ticket bot with a purple/black theme, private ticket chan
 - Support role: `1583244235623370827`
 - Transcript channel: `1583547830084313109`
 
-All members with Discord's **Administrator** permission can access every ticket automatically. The configured support role can also access tickets. Ticket creators can access their own ticket only.
+Everyone with Discord's **Administrator** permission can see and manage every ticket. This is an implicit Discord permission; no individual admin role IDs need to be added. The configured support role can also access tickets. Members can only access their own ticket.
 
-## Railway variables
-- `DISCORD_TOKEN` — your bot token
-- `CLIENT_ID` — your Discord application's Application ID
+## Railway setup
+Connect this GitHub repository to a Railway service and add these variables:
+- `DISCORD_TOKEN` — bot token (keep secret; never commit it)
+- `CLIENT_ID` — Discord application's Application ID
 
-Never put the bot token in GitHub or share it in chat.
+Railway detects Node.js and runs `npm start`.
 
-## Bot permissions
-Invite the bot with View Channels, Send Messages, Read Message History, Manage Channels, Manage Messages, Attach Files, and Embed Links. Its role must be high enough to manage ticket channels.
+## Discord bot setup
+Enable the bot in the Discord Developer Portal, then invite it to your server with:
+- View Channels
+- Send Messages
+- Read Message History
+- Manage Channels
+- Manage Messages
+- Attach Files
+- Embed Links
 
-## Run
+The bot role must be high enough to manage ticket channels. Make sure the bot can view and send messages in the configured panel and transcript channels.
+
+## Run locally
 ```bash
 npm install
 npm start
 ```
 
-On startup, the bot registers `/ticket-panel` and posts a panel in the configured channel if one is not already present. Admins can use `/ticket-panel` to post another panel.
+On startup, the bot registers `/ticket-panel` and posts the ticket panel automatically if it is not already present. Admins can run `/ticket-panel` to post another panel.
 
-## Workflow
-1. Member clicks Open Support Ticket.
-2. Bot creates a private channel and notifies the support role.
-3. Support members/admins can claim the ticket.
-4. Ticket opener, support role, or any Administrator can close it.
-5. Bot sends a text transcript to the configured transcript channel, then deletes the ticket.
+## Ticket flow
+1. A member clicks **Open Support Ticket**.
+2. The bot creates a private channel and notifies the support role.
+3. Support members and all admins can claim tickets.
+4. The ticket opener, support role, or any admin can close a ticket.
+5. A text transcript is sent to the configured transcript channel before the ticket is deleted.
