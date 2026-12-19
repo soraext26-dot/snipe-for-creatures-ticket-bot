@@ -17,7 +17,7 @@ const isSupport = member => isAdmin(member) || member.roles.cache.has(CONFIG.sup
 
 function panelEmbed() {
   return new EmbedBuilder().setColor(CONFIG.color).setTitle('SNIPE FOR CREATURES | SUPPORT')
-    .setDescription('Need help? Open a private support ticket below.\\n\\nOur support team will assist you as soon as possible.\\n\\n・Please explain your issue clearly.\\n・Do not open multiple tickets for the same issue.\\n・Be respectful to the support team.')
+    .setDescription('Need help? Open a private support ticket below.\n\nOur support team will assist you as soon as possible.\n\n• Explain your issue clearly.\n• Do not open multiple tickets for the same issue.\n• Treat our support team with respect.')
     .setFooter({ text: 'Snipe for Creatures • Support Center' }).setTimestamp();
 }
 function panelRow() {
