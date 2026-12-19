@@ -37,8 +37,9 @@ async function ensurePanel(guild) {
   const channel = await guild.channels.fetch(CONFIG.ticketChannelId).catch(() => null);
   if (!channel || !channel.isTextBased()) return console.error('Ticket panel channel not found or is not a text channel.');
   const recent = await channel.messages.fetch({ limit: 25 }).catch(() => null);
-  const exists = recent && recent.some(m => m.author.id === client.user.id && m.embeds.some(e => e.title === 'SNIPE FOR CREATURES | SUPPORT'));
-  if (!exists) await channel.send({ embeds: [panelEmbed()], components: [panelRow()] });
+  const existingPanel = recent && recent.find(m => m.author.id === client.user.id && m.embeds.some(e => e.title === 'SNIPE FOR CREATURES | SUPPORT'));
+  if (existingPanel) await existingPanel.edit({ embeds: [panelEmbed()], components: [panelRow()] });
+  else await channel.send({ embeds: [panelEmbed()], components: [panelRow()] });
 }
 async function createTicket(interaction) {
   const guild = interaction.guild;
